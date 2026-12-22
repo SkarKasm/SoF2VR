@@ -18,7 +18,7 @@ VERSION = 4
 
 
 def material_maps():
-    sys.path.insert(0, '<asset-tools>/python-packages')
+    import local_paths; local_paths.add_python_lib()
     from PIL import Image
 
     with gzip.open(SOURCE / 'selected-meshes.json.gz', 'rt') as file:

@@ -1,12 +1,18 @@
 """Prepare/package visible holsters and low-detail stowed weapon derivatives."""
 import argparse,gzip,hashlib,io,json,os,struct,sys,zipfile
 from pathlib import Path
-ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,'<asset-tools>/python-packages')
+ROOT=Path(__file__).resolve().parents[1];import local_paths;local_paths.add_python_lib()
 import numpy as np
 from PIL import Image
 from build_magazine_assets import multipart
 
 STAGE=ROOT/'build/holster-intake'
+def _public_provenance(record):
+    """Keep only archive file names in packed credits, never local folders."""
+    from pathlib import PureWindowsPath
+    if isinstance(record,dict):return {k:(PureWindowsPath(v).name if k=='original' and isinstance(v,str) else _public_provenance(v)) for k,v in record.items()}
+    if isinstance(record,list):return [_public_provenance(v) for v in record]
+    return record
 def prepare():
     with zipfile.ZipFile(ROOT/'resources/z_sof2vr_native.pk3') as z:
         grips={w['id']:w for w in json.loads(z.read('sof2vr-grip-poses.json'))};result=[];knife={}
@@ -55,7 +61,7 @@ def build():
             pistolFits.append(dict(id=int(key.split('_')[1]),side=float((lo[1]+hi[1])/2),front=float((lo[2]+hi[2])/2),scale=[float((hi[2]-lo[2]+.35)/4.71),float((hi[1]-lo[1]+.3)/1.53),float(max(1,(hi[0]-2.35+.35)/5.42))]))
     candidates=json.loads((ROOT/'resources/holster_asset_candidates.json').read_text())['candidates']
     credits={'purpose':'Visible pistol holster and a sheath adapted to the existing KA-BAR; stowed guns derive solely from the installed licensed/native meshes.',
-        'assets':[dict(name=c['name'],author=c['author'],url=c['url'],license='CC-BY-4.0',licenseURL='https://creativecommons.org/licenses/by/4.0/',changes='Geometry reduction, coordinate conversion and fitting. Knife asset: sheath components only; existing KA-BAR unchanged.') for c in candidates[:2]],'sourceArchives':[json.loads((STAGE/p/'provenance.json').read_text()) for p in ['pistol','sheath']]}
+        'assets':[dict(name=c['name'],author=c['author'],url=c['url'],license='CC-BY-4.0',licenseURL='https://creativecommons.org/licenses/by/4.0/',changes='Geometry reduction, coordinate conversion and fitting. Knife asset: sheath components only; existing KA-BAR unchanged.') for c in candidates[:2]],'sourceArchives':[_public_provenance(json.loads((STAGE/p/'provenance.json').read_text())) for p in ['pistol','sheath']]}
     entries['licenses/HOLSTER_ASSET_CREDITS.json']=(json.dumps(credits,indent=2)+'\n').encode()
     report=dict(version=1,models=exported['stats'],credits=credits,pistolFits=pistolFits,stowedWeaponScale='Exact packed owner-edited geometry; no hand or weapon refitting')
     entries['sof2vr-holsters.json']=(json.dumps(report,indent=2)+'\n').encode()
@@ -76,7 +82,7 @@ def build():
 def rebuild():
     import subprocess
     prepare()
-    subprocess.run(['<asset-tools>/blender-4.5.15-windows-x64/blender.exe','--background','--factory-startup','--python',str(ROOT/'diagnostics/export_holsters.py')],cwd=ROOT,check=True,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+    subprocess.run([local_paths.blender(),'--background','--factory-startup','--python',str(ROOT/'diagnostics/export_holsters.py')],cwd=ROOT,check=True,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
     build()
 
 if __name__=='__main__':

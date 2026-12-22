@@ -13,7 +13,9 @@ CFLAGS = -m32 -O2 -Wall -Wextra -std=c99 \
     -DWIN32 \
     -D_WIN32_WINNT=0x0601 \
     -DUNICODE \
-    -D_UNICODE
+    -D_UNICODE \
+    -ffile-prefix-map=$(CURDIR)=. \
+    -ffile-prefix-map=$(abspath $(TOOLCHAIN_BIN)/..)=llvm-mingw
 
 LDFLAGS = -m32 -shared -Wl,--kill-at \
     -lopengl32 \

@@ -11,7 +11,7 @@ import zipfile
 
 from build_m4_materials import FINISHES, ROOT
 
-sys.path.insert(0, '<asset-tools>/python-packages')
+import local_paths; local_paths.add_python_lib()
 from PIL import Image, ImageOps
 
 MANIFEST = 'sof2vr-weapon-material-maps.json'

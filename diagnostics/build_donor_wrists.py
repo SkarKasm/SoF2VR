@@ -5,7 +5,7 @@ UVs and outfit arm materials are retained. Original game archives are read only.
 """
 import collections,hashlib,json,math,os,struct,sys,zipfile
 from pathlib import Path
-sys.path.insert(0,'<asset-tools>/python-packages')
+import local_paths;local_paths.add_python_lib()
 import numpy as np
 from native_pose import pose,vertices,bolt,IDENTITY
 from build_hand_assets import OUTFITS,make_md3

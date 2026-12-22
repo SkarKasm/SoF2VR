@@ -7,8 +7,9 @@ import copy, gzip, hashlib, json, math, os, re, struct, sys
 from pathlib import Path
 from functools import lru_cache
 ROOT = Path(__file__).resolve().parents[1]
-LIB = Path(os.environ.get('SOF2_ASSET_PYTHON_LIB', '<asset-tools>/python-packages'))
-if LIB.is_dir(): sys.path.insert(0, str(LIB))
+import local_paths
+LIB = local_paths.python_lib()
+local_paths.add_python_lib()
 import numpy as np
 from scipy.spatial.transform import Rotation
 from native_pose import read, vertices, pose

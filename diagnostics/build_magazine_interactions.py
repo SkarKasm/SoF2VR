@@ -6,7 +6,7 @@ import json, struct, sys, os
 from pathlib import Path
 import zipfile
 ROOT=Path(__file__).resolve().parents[1]
-sys.path.insert(0,os.environ.get('SOF2_ASSET_PYTHON_LIB','<asset-tools>/python-packages'))
+import local_paths;local_paths.add_python_lib()
 import numpy as np
 
 def points(data):

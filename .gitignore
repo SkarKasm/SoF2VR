@@ -5,3 +5,9 @@ __pycache__/
 *.pending
 .env
 .env.*
+
+# Machine-specific tool folders (copy sof2vr.local.example.json)
+diagnostics/sof2vr.local.json
+*.local
+*.local.json
+!*.local.example.json

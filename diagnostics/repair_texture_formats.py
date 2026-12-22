@@ -3,7 +3,7 @@ from pathlib import Path
 import hashlib,io,json,os,struct,sys,zipfile
 
 ROOT=Path(__file__).resolve().parents[1]
-sys.path.insert(0,'<asset-tools>/python-packages')
+import local_paths;local_paths.add_python_lib()
 from PIL import Image
 
 def normalized(data):
